@@ -12,10 +12,12 @@ jobs:
           pip install --quiet gdown
           python3 - << 'PYEOF'
           import os, zipfile, gdown
-          gdown.download(id="107RIPYjuToC11jTxZ7NlPkMSuRV2VH8f", output="project.zip", quiet=False)
+
+          gdown.download(id="1p7NxPM439Fs-bGno4U1EI3hCyiG5Yhhk", output="project.zip", quiet=False)
           os.makedirs("game/assets/models", exist_ok=True)
           with zipfile.ZipFile("project.zip", "r") as zf:
               zf.extractall("game")
+
           models = [
               ("1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t", "bell_boeing_v-22_osprey_military_helicopter.glb"),
               ("1d_ka7ZmngsID8TXjH1Df7a2a-lfY4Vgk", "sukhoi_su-57_felon_-_fighter_jet_-_free.glb"),
@@ -35,10 +37,9 @@ jobs:
               ("1YdGy5rrlKcH6tthKExOyEuoMLQ4q-4tv", "f-35_lightning_ii_-_fighter_jet_-_free.glb"),
               ("1nhKKIJMdg1FKLxr9HoBvKWJE-VxRG-Hk", "f-16_fighting_falcon_-_fighter_jet_-_free.glb"),
           ]
-          for fid, fn in models:
-              out = os.path.join("game/assets/models", fn)
-              print("Downloading", fn)
-              gdown.download(id=fid, output=out, quiet=True)
+          for fid, fname in models:
+              gdown.download(id=fid, output=os.path.join("game/assets/models", fname), quiet=True)
+          print("Downloaded models:", len(os.listdir("game/assets/models")))
           PYEOF
 
       - name: Set up JDK 17
@@ -49,60 +50,66 @@ jobs:
 
       - name: Install Android SDK 36 & Build Tools
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "platform-tools"
 
-      - name: Set up Godot 4.4.1 (Standard GDScript) + Export Templates
+      - name: Set up Godot 4.4.1 (Standard GDScript)
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
           use-dotnet: false
           include-templates: true
 
-      - name: Configure Android ETC2/ASTC, SDK, Gradle Template & Keystore
+      - name: Configure Android ETC2/ASTC, SDK, Gradle & Keystore
         run: |
-          mkdir -p ~/.config/godot
-          cat <<EOF > ~/.config/godot/editor_settings-4.4.tres
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          EOF
-          cd game
-          keytool -genkey -v -keystore release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Project Skyfall, OU=Game, O=Indie, L=Almaty, C=KZ"
-          mkdir -p android/build
-          unzip -q -o ~/.local/share/godot/export_templates/4.4.1.stable/android_source.zip -d android/build
-          touch android/build/.gdignore
-          echo "4.4.1.stable" > android/.build_version
-          ABS_KS="$(pwd)/release.keystore"
-          python3 - << PYEOF
-          pg = open("project.godot", "r", encoding="utf-8").read()
+          keytool -genkey -v -keystore "$PWD/release.keystore" -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Project Skyfall, OU=Game, O=Indie, L=Almaty, C=KZ"
+          mkdir -p game/android/build game/build "$HOME/.config/godot"
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d game/android/build
+          touch game/android/build/.gdignore
+          echo "4.4.1.stable" > game/android/.build_version
+          python3 - << 'PYEOF'
+          import os, re
+
+          # 1. Enable ETC2/ASTC texture compression in project.godot
+          pg_path = "game/project.godot"
+          with open(pg_path, "r", encoding="utf-8") as f:
+              pg = f.read()
           if "import_etc2_astc" not in pg:
               if "[rendering]" in pg:
                   pg = pg.replace("[rendering]", "[rendering]\n\ntextures/vram_compression/import_etc2_astc=true", 1)
               else:
                   pg += "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"
-          open("project.godot", "w", encoding="utf-8").write(pg)
+          with open(pg_path, "w", encoding="utf-8") as f:
+              f.write(pg)
 
-          p = "export_presets.cfg"
-          s = open(p, "r", encoding="utf-8").read()
-          s = s.replace('keystore/release="release.keystore"', 'keystore/release="' + "$ABS_KS" + '"')
-          s = s.replace('gradle_build/min_sdk="24"', 'gradle_build/min_sdk=24')
-          s = s.replace('gradle_build/target_sdk="36"', 'gradle_build/target_sdk=36')
-          p0, p1 = s.split('[preset.1]')
-          p1 = p1.replace('gradle_build/min_sdk=24\n', '').replace('gradle_build/target_sdk=36\n', '')
-          open(p, "w", encoding="utf-8").write(p0 + '[preset.1]' + p1)
+          # 2. Fix export_presets.cfg (absolute keystore path + integer SDK on AAB only)
+          ep_path = "game/export_presets.cfg"
+          with open(ep_path, "r", encoding="utf-8") as f:
+              ep = f.read()
+          ks_abs = os.path.abspath("release.keystore")
+          ep = ep.replace('keystore/release="release.keystore"', f'keystore/release="{ks_abs}"')
+          parts = ep.split("[preset.1]")
+          p0 = parts[0].replace('gradle_build/min_sdk="24"', 'gradle_build/min_sdk=24').replace('gradle_build/target_sdk="36"', 'gradle_build/target_sdk=36')
+          p1 = re.sub(r'^gradle_build/(min_sdk|target_sdk)=.*\n?', '', parts[1], flags=re.M)
+          with open(ep_path, "w", encoding="utf-8") as f:
+              f.write(p0 + "[preset.1]" + p1)
+
+          # 3. Point Godot editor settings to Android SDK & JDK
+          es_path = os.path.expanduser("~/.config/godot/editor_settings-4.4.tres")
+          android_sdk = os.environ.get("ANDROID_HOME", "")
+          java_sdk = os.environ.get("JAVA_HOME", "")
+          with open(es_path, "w", encoding="utf-8") as f:
+              f.write('[gd_resource type="EditorSettings" format=3]\n\n[resource]\n')
+              f.write(f'export/android/android_sdk_path = "{android_sdk}"\n')
+              f.write(f'export/android/java_sdk_path = "{java_sdk}"\n')
           PYEOF
-          sed -i 's/config\/features=PackedStringArray("4\.[0-9]"/config\/features=PackedStringArray("4.4"/' project.godot || true
 
       - name: Import & Export APK + AAB
         run: |
-          cd game
-          timeout 240 godot --headless --import || true
-          mkdir -p build
-          godot --headless --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
-          godot --headless --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
-          ls -lh build/
+          timeout 180 godot --headless --path game --import || true
+          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
+          ls -lh game/build/
 
       - name: Upload APK, AAB & Keystore
         uses: actions/upload-artifact@v4
@@ -111,4 +118,4 @@ jobs:
           path: |
             game/build/project_skyfall_v1_0.apk
             game/build/project_skyfall_v1_0.aab
-            game/release.keystore
+            release.keystore
