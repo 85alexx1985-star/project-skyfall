@@ -1,0 +1,66 @@
+name: Build Project Skyfall (APK + AAB)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project & all 17 models from Google Drive
+        run: |
+          pip install --quiet gdown
+          gdown --id 1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G -O project.zip
+          mkdir -p game
+          unzip -q -o project.zip -d game
+          mkdir -p game/assets/models
+          gdown --folder "https://drive.google.com/drive/folders/1muog4ZGZtxar7XBp2nI0VA7kKtEMLHAC" -O game/assets/models --remaining-ok
+          ls -lh game/assets/models
+
+      - name: Set up JDK 17 & Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Android SDK 36 & Build Tools
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Godot 4.4.1 + Export Templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          include-templates: true
+
+      - name: Configure Godot Android SDK & Generate Keystore
+        run: |
+          mkdir -p ~/.config/godot
+          cat <<EOF > ~/.config/godot/editor_settings-4.4.tres
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          cd game
+          keytool -genkey -v -keystore release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Project Skyfall, OU=Game, O=Indie, L=Almaty, C=KZ"
+          sed -i 's/config\/features=PackedStringArray("4\.[0-9]"/config\/features=PackedStringArray("4.4"/' project.godot || true
+
+      - name: Import & Export APK + AAB
+        run: |
+          cd game
+          timeout 180 godot --headless --import || true
+          mkdir -p build
+          godot --headless --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
+          ls -lh build/
+
+      - name: Upload APK, AAB & Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-skyfall-v1-0-android
+          path: |
+            game/build/project_skyfall_v1_0.apk
+            game/build/project_skyfall_v1_0.aab
+            game/release.keystore
