@@ -10,7 +10,7 @@ jobs:
       - name: Download project & all 17 models from Google Drive
         run: |
           pip install --quiet gdown
-          gdown --id 1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G -O project.zip
+          gdown  1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G -O project.zip
           mkdir -p game
           unzip -q -o project.zip -d game
           mkdir -p game/assets/models
