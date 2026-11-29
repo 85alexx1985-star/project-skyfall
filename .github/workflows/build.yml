@@ -12,7 +12,7 @@ jobs:
           pip install --quiet gdown
           python3 - << 'PYEOF'
           import os, zipfile, gdown
-          gdown.download(id="1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G", output="project.zip", quiet=False)
+          107RIPYjuToC11jTxZ7NlPkMSuRV2VH8f
           os.makedirs("game/assets/models", exist_ok=True)
           with zipfile.ZipFile("project.zip", "r") as zf:
               zf.extractall("game")
