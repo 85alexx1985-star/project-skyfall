@@ -53,13 +53,14 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
 
-      - name: Set up Godot 4.4.1 + Export Templates
+      - name: Set up Godot 4.4.1 (Standard GDScript) + Export Templates
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
+          use-dotnet: false
           include-templates: true
 
-      - name: Configure Godot Android SDK & Generate Keystore
+      - name: Configure Godot Android SDK, Gradle Template & Keystore
         run: |
           mkdir -p ~/.config/godot
           cat <<EOF > ~/.config/godot/editor_settings-4.4.tres
@@ -71,11 +72,23 @@ jobs:
           cd game
           keytool -genkey -v -keystore release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Project Skyfall, OU=Game, O=Indie, L=Almaty, C=KZ"
           sed -i 's/config\/features=PackedStringArray("4\.[0-9]"/config\/features=PackedStringArray("4.4"/' project.godot || true
+          mkdir -p android/build
+          unzip -q -o ~/.local/share/godot/export_templates/4.4.1.stable/android_source.zip -d android/build
+          touch android/build/.gdignore
+          ABS_KS="$(pwd)/release.keystore"
+          python3 - << PYEOF
+          p = "export_presets.cfg"
+          s = open(p, "r", encoding="utf-8").read()
+          s = s.replace('keystore/release="release.keystore"', f'keystore/release="{ "$ABS_KS" }"')
+          p0, p1 = s.split('[preset.1]')
+          p1 = p1.replace('gradle_build/min_sdk="24"\n', '').replace('gradle_build/target_sdk="36"\n', '')
+          open(p, "w", encoding="utf-8").write(p0 + '[preset.1]' + p1)
+          PYEOF
 
       - name: Import & Export APK + AAB
         run: |
           cd game
-          timeout 180 godot --headless --import || true
+          timeout 240 godot --headless --import || true
           mkdir -p build
           godot --headless --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
           godot --headless --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
