@@ -10,14 +10,39 @@ jobs:
       - name: Download project & all 17 models from Google Drive
         run: |
           pip install --quiet gdown
-          gdown  1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G -O project.zip
-          mkdir -p game
-          unzip -q -o project.zip -d game
-          mkdir -p game/assets/models
-          gdown --folder "https://drive.google.com/drive/folders/1muog4ZGZtxar7XBp2nI0VA7kKtEMLHAC" -O game/assets/models --remaining-ok
+          python3 - << 'PYEOF'
+          import os, zipfile, gdown
+          gdown.download(id="1uoISf-_os_-Ecbj4EWBR24ak5mUM2J_G", output="project.zip", quiet=False)
+          os.makedirs("game/assets/models", exist_ok=True)
+          with zipfile.ZipFile("project.zip", "r") as zf:
+              zf.extractall("game")
+          models = [
+              ("1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t", "bell_boeing_v-22_osprey_military_helicopter.glb"),
+              ("1d_ka7ZmngsID8TXjH1Df7a2a-lfY4Vgk", "sukhoi_su-57_felon_-_fighter_jet_-_free.glb"),
+              ("11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv", "fab_2471_c-130_hercules-free.glb"),
+              ("1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc", "harbor_and_beacon_ver2.0.glb"),
+              ("16TDuCfSt5yezvxSTliaIqrr9on7oOLV1", "indian_mig-21_bison.glb"),
+              ("1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ", "desert_landscape.glb"),
+              ("1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy", "low_poly_night_city_building_skyline.glb"),
+              ("1KTIhLxlVznO75oQ3cLRKm2jMS4BmymF8", "grampians_grand_canyon_australia.glb"),
+              ("12RSEO2t1hj50b8ENn5G_UlRh3JuewH--", "11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"),
+              ("1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy", "container_ship.glb"),
+              ("11TT1a_hWNzy8a10177LQfEkdAV2j5aq6", "gerald_r_ford_aircraft_carrier.glb"),
+              ("1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos", "l-39_aero_vodochody.glb"),
+              ("15VQ3Q619BKCI5ol6xijSikDlfS8x70LM", "mig-29_-_fighter_jet_-_free.glb"),
+              ("1bTLdc8nmyVCpS22u-qQi00baKk3ZaYJ5", "sukhoi_su-35_-_fighter_jet_-_free.glb"),
+              ("1Yh7dBIHCfALWy6AvpfFaCALmECIzHQSf", "f-22_raptor_-_fighter_jet_-_free.glb"),
+              ("1YdGy5rrlKcH6tthKExOyEuoMLQ4q-4tv", "f-35_lightning_ii_-_fighter_jet_-_free.glb"),
+              ("1nhKKIJMdg1FKLxr9HoBvKWJE-VxRG-Hk", "f-16_fighting_falcon_-_fighter_jet_-_free.glb"),
+          ]
+          for fid, fn in models:
+              out = os.path.join("game/assets/models", fn)
+              print("Downloading", fn)
+              gdown.download(id=fid, output=out, quiet=True)
+          PYEOF
           ls -lh game/assets/models
 
-      - name: Set up JDK 17 & Android SDK
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
