@@ -7,40 +7,38 @@ jobs:
   build-android:
     runs-on: ubuntu-latest
     steps:
-      - name: Download commercial release & all 17 clean models
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download final release & all 17 commercial-clean 3D models
         run: |
-          pip install --quiet gdown
-          python3 - << 'PYEOF'
-          import os, zipfile, gdown
+          pip install -q gdown
+          mkdir -p game/assets/models game/build
+          gdown --id 1LXhGhcEUYSdgwX24Rhqic0IQfC88m_H4 -O [invalid URL]
+          unzip -q -o [invalid URL] -d game
 
-          gdown.download(id="1cKRZV2KR14p0Nmk60CpPYktZdGhXOgE3", output="project.zip", quiet=False)
-          os.makedirs("game/assets/models", exist_ok=True)
-          with zipfile.ZipFile("project.zip", "r") as zf:
-              zf.extractall("game")
+          # 10 clean base models
+          gdown --id 1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t -O "game/assets/models/bell_boeing_v-22_osprey_military_helicopter.glb"
+          gdown --id 11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv -O "game/assets/models/fab_2471_c-130_hercules-free.glb"
+          gdown --id 1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc -O "game/assets/models/harbor_and_beacon_ver2.0.glb"
+          gdown --id 16TDuCfSt5yezvxSTliaIqrr9on7oOLV1 -O "game/assets/models/indian_mig-21_bison.glb"
+          gdown --id 1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ -O "game/assets/models/desert_landscape.glb"
+          gdown --id 1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy -O "game/assets/models/low_poly_night_city_building_skyline.glb"
+          gdown --id 12RSEO2t1hj50b8ENn5G_UlRh3JuewH-- -O "game/assets/models/11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"
+          gdown --id 1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy -O "game/assets/models/container_ship.glb"
+          gdown --id 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
+          gdown --id 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
 
-          models = [
-              ("1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t", "bell_boeing_v-22_osprey_military_helicopter.glb"),
-              ("11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv", "fab_2471_c-130_hercules-free.glb"),
-              ("1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc", "harbor_and_beacon_ver2.0.glb"),
-              ("16TDuCfSt5yezvxSTliaIqrr9on7oOLV1", "indian_mig-21_bison.glb"),
-              ("1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ", "desert_landscape.glb"),
-              ("1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy", "low_poly_night_city_building_skyline.glb"),
-              ("12RSEO2t1hj50b8ENn5G_UlRh3JuewH--", "11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"),
-              ("1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy", "container_ship.glb"),
-              ("11TT1a_hWNzy8a10177LQfEkdAV2j5aq6", "gerald_r_ford_aircraft_carrier.glb"),
-              ("1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos", "l-39_aero_vodochody.glb"),
-              ("1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz", "sukhoi_su-57_felon.glb"),
-              ("1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL", "lockheed_martin_f-22_raptor.glb"),
-              ("1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6", "sukhoi_su-35_fighter_jet.glb"),
-              ("1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9", "mig_29.glb"),
-              ("1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM", "general_dynamics_f-16_-_falcon.glb"),
-              ("1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK", "f-35a_lightning_ii.glb"),
-              ("1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi", "wind_canyon.glb"),
-          ]
-          for fid, fname in models:
-              gdown.download(id=fid, output=os.path.join("game/assets/models", fname), quiet=True)
-          print("Downloaded commercial models:", len(os.listdir("game/assets/models")))
-          PYEOF
+          # 7 commercial-clean replacement models
+          gdown --id 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
+          gdown --id 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
+          gdown --id 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
+          gdown --id 1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9 -O "game/assets/models/mig_29.glb"
+          gdown --id 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
+          gdown --id 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
+          gdown --id 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
+
+          ls -lh game/assets/models/
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -50,8 +48,8 @@ jobs:
 
       - name: Install Android SDK 36 & Build Tools
         run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "platform-tools"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;23.2.8568313"
 
       - name: Set up Godot 4.4.1 (Standard GDScript)
         uses: chickensoft-games/setup-godot@v2
@@ -60,59 +58,97 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Configure Android ETC2/ASTC, SDK, Gradle & Keystore
+      - name: Configure Android ETC2/ASTC, Gradle, AdMob & Play Billing Plugin
         run: |
-          keytool -genkey -v -keystore "$PWD/release.keystore" -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Project Skyfall, OU=Game, O=Indie, L=Almaty, C=KZ"
-          mkdir -p game/android/build game/build "$HOME/.config/godot"
-          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d game/android/build
-          touch game/android/build/.gdignore
-          echo "4.4.1.stable" > game/android/.build_version
-          python3 - << 'PYEOF'
-          import os, re
+          python3 - << 'PY'
+          import os, re, shutil, zipfile, glob
 
-          pg_path = "game/project.godot"
-          with open(pg_path, "r", encoding="utf-8") as f:
-              pg = f.read()
-          if "import_etc2_astc" not in pg:
-              if "[rendering]" in pg:
-                  pg = pg.replace("[rendering]", "[rendering]\n\ntextures/vram_compression/import_etc2_astc=true", 1)
+          # 1. Enable ETC2/ASTC in project.godot
+          pg = "game/project.godot"
+          txt = open(pg, "r", encoding="utf-8").read()
+          if "import_etc2_astc" not in txt:
+              if "[rendering]" in txt:
+                  txt = txt.replace("[rendering]", "[rendering]\n\ntextures/vram_compression/import_etc2_astc=true", 1)
               else:
-                  pg += "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"
-          with open(pg_path, "w", encoding="utf-8") as f:
-              f.write(pg)
+                  txt += "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"
+          open(pg, "w", encoding="utf-8").write(txt)
 
-          ep_path = "game/export_presets.cfg"
-          with open(ep_path, "r", encoding="utf-8") as f:
-              ep = f.read()
-          ks_abs = os.path.abspath("release.keystore")
-          ep = ep.replace('keystore/release="release.keystore"', f'keystore/release="{ks_abs}"')
-          parts = ep.split("[preset.1]")
-          p0 = parts[0].replace('gradle_build/min_sdk="24"', 'gradle_build/min_sdk=24').replace('gradle_build/target_sdk="36"', 'gradle_build/target_sdk=36')
-          p1 = re.sub(r'^gradle_build/(min_sdk|target_sdk)=.*\n?', '', parts[1], flags=re.M)
-          with open(ep_path, "w", encoding="utf-8") as f:
-              f.write(p0 + "[preset.1]" + p1)
+          # 2. Unzip Godot android_source.zip into game/android/build
+          cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source.zip"))
+          assert cands, "android_source.zip not found!"
+          os.makedirs("game/android/build", exist_ok=True)
+          with zipfile.ZipFile(cands[0], "r") as zf:
+              zf.extractall("game/android/build")
+          open("game/android/build/.gdignore", "w").write("")
+          open("game/android/.build_version", "w").write("4.4.1.stable")
 
-          es_path = os.path.expanduser("~/.config/godot/editor_settings-4.4.tres")
-          android_sdk = os.environ.get("ANDROID_HOME", "")
-          java_sdk = os.environ.get("JAVA_HOME", "")
-          with open(es_path, "w", encoding="utf-8") as f:
-              f.write('[gd_resource type="EditorSettings" format=3]\n\n[resource]\n')
-              f.write(f'export/android/android_sdk_path = "{android_sdk}"\n')
-              f.write(f'export/android/java_sdk_path = "{java_sdk}"\n')
-          PYEOF
+          # 3. Copy [invalid URL] into Gradle source tree
+          dst_dir = "game/android/build/src/com/projectskyfall/game"
+          os.makedirs(dst_dir, exist_ok=True)
+          shutil.copy2("game/android_plugin_src/SkyfallMonetizationPlugin.java", os.path.join(dst_dir, "[invalid URL]"))
 
-      - name: Import & Export APK + AAB
+          # 4. Patch build.gradle with official Google AdMob & Play Billing v7 dependencies
+          bg_path = "game/android/build/build.gradle"
+          bg = open(bg_path, "r", encoding="utf-8").read()
+          deps = (
+              'dependencies {\n'
+              '    implementation("[invalid URL]android.gms:play-services-ads:23.6.0")\n'
+              '    implementation("com.android.billingclient:billing:7.1.1")\n'
+          )
+          bg_new, cnt = re.subn(r'dependencies\s*\{', deps, bg, count=1)
+          assert cnt == 1, "dependencies block not found in build.gradle"
+          open(bg_path, "w", encoding="utf-8").write(bg_new)
+
+          # 5. Patch AndroidManifest.xml with AdMob App ID, Billing/AD_ID permissions & v2 plugin meta-data
+          am_path = "game/android/build/AndroidManifest.xml"
+          am = open(am_path, "r", encoding="utf-8").read()
+          perms = (
+              '    <uses-permission android:name="com.android.vending.BILLING" />\n'
+              '    <uses-permission android:name="[invalid URL]_ID" />\n'
+              '    <application'
+          )
+          assert "<application" in am and "</application>" in am, "AndroidManifest tags missing"
+          am = am.replace("<application", perms, 1)
+          meta = (
+              '        <meta-data\n'
+              '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
+              '            android:value="ca-app-pub-1647635407510729~5190045559" />\n'
+              '        <meta-data\n'
+              '            android:name="org.godotengine.plugin.v2.SkyfallMonetization"\n'
+              '            android:value="com.projectskyfall.game.SkyfallMonetizationPlugin" />\n'
+              '    </application>'
+          )
+          am = am.replace("</application>", meta, 1)
+          open(am_path, "w", encoding="utf-8").write(am)
+
+          # 6. Configure Godot editor_settings for Android SDK
+          cfg_dir = os.path.expanduser("~/.config/godot")
+          os.makedirs(cfg_dir, exist_ok=True)
+          es_path = os.path.join(cfg_dir, "editor_settings-4.4.tres")
+          sdk = os.environ.get("ANDROID_HOME", "/usr/local/lib/android/sdk")
+          es = (
+              '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+              f'export/android/android_sdk_path = "{sdk}"\n'
+              'export/android/debug_keystore = ""\n'
+          )
+          open(es_path, "w", encoding="utf-8").write(es)
+          print("Android Gradle + AdMob + Play Billing configured cleanly!")
+          PY
+
+          keytool -genkey -v -keystore game/release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Raynex Games, OU=Games, O=Raynex Games, L=Almaty, S=Almaty, C=KZ"
+
+      - name: Import & Export AAB + APK
         run: |
-          timeout 180 godot --headless --path game --import || true
-          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --path game --import || true
           godot --headless --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
           ls -lh game/build/
 
-      - name: Upload APK, AAB & Keystore
+      - name: Upload Release Artifacts (AAB + APK + Keystore)
         uses: actions/upload-artifact@v4
         with:
-          name: project-skyfall-v1-0-android
+          name: ProjectSkyfall_v1_0_Commercial_Live
           path: |
-            game/build/project_skyfall_v1_0.apk
             game/build/project_skyfall_v1_0.aab
-            release.keystore
+            game/build/project_skyfall_v1_0.apk
+            game/release.keystore
