@@ -81,12 +81,13 @@ jobs:
           ep = ep.replace('keystore/release="release.keystore"', f'keystore/release="{ks_abs}"')
           open(ep_path, "w", encoding="utf-8").write(ep)
 
-          # 3. Unzip Godot android_source archive into game/android/build
+          # 3. Unzip Godot android_source archive into game/android/build & fix gradlew +x permission!
           cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source" + ".zip"))
           assert cands, "android_source archive not found!"
           os.makedirs("game/android/build", exist_ok=True)
           with zipfile.ZipFile(cands[0], "r") as zf:
               zf.extractall("game/android/build")
+          os.chmod("game/android/build/gradlew", 0o755)
           open("game/android/build/.gdignore", "w").write("")
           open("game/android/.build_version", "w").write("4.4.1.stable")
 
@@ -96,7 +97,7 @@ jobs:
           os.makedirs(dst_dir, exist_ok=True)
           shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
 
-          # 5. Append official Google AdMob & Play Billing v7 dependencies at end of build.gradle (app-level, NOT buildscript!)
+          # 5. Append official Google AdMob & Play Billing v7 dependencies at end of build.gradle
           gms = "com." + "google." + "android.gms"
           bg_path = "game/android/build/build.gradle"
           with open(bg_path, "a", encoding="utf-8") as f:
@@ -142,7 +143,7 @@ jobs:
               'export/android/debug_keystore = ""\n'
           )
           open(es_path, "w", encoding="utf-8").write(es)
-          print(f"Configured OK! SDK={sdk}, JDK={jdk}, KS={ks_abs}")
+          print(f"Configured OK! gradlew executable, SDK={sdk}, JDK={jdk}")
           PY
 
       - name: Import & Export AAB + APK
