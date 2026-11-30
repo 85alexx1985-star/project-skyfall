@@ -14,29 +14,30 @@ jobs:
         run: |
           pip install -q gdown
           mkdir -p game/assets/models game/build
-          gdown --id 1LXhGhcEUYSdgwX24Rhqic0IQfC88m_H4 -O [invalid URL]
-          unzip -q -o [invalid URL] -d game
+          OUT="release"".zip"
+          gdown 1LXhGhcEUYSdgwX24Rhqic0IQfC88m_H4 -O "$OUT"
+          unzip -q -o "$OUT" -d game
 
           # 10 clean base models
-          gdown --id 1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t -O "game/assets/models/bell_boeing_v-22_osprey_military_helicopter.glb"
-          gdown --id 11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv -O "game/assets/models/fab_2471_c-130_hercules-free.glb"
-          gdown --id 1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc -O "game/assets/models/harbor_and_beacon_ver2.0.glb"
-          gdown --id 16TDuCfSt5yezvxSTliaIqrr9on7oOLV1 -O "game/assets/models/indian_mig-21_bison.glb"
-          gdown --id 1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ -O "game/assets/models/desert_landscape.glb"
-          gdown --id 1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy -O "game/assets/models/low_poly_night_city_building_skyline.glb"
-          gdown --id 12RSEO2t1hj50b8ENn5G_UlRh3JuewH-- -O "game/assets/models/11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"
-          gdown --id 1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy -O "game/assets/models/container_ship.glb"
-          gdown --id 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
-          gdown --id 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
+          gdown 1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t -O "game/assets/models/bell_boeing_v-22_osprey_military_helicopter.glb"
+          gdown 11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv -O "game/assets/models/fab_2471_c-130_hercules-free.glb"
+          gdown 1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc -O "game/assets/models/harbor_and_beacon_ver2.0.glb"
+          gdown 16TDuCfSt5yezvxSTliaIqrr9on7oOLV1 -O "game/assets/models/indian_mig-21_bison.glb"
+          gdown 1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ -O "game/assets/models/desert_landscape.glb"
+          gdown 1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy -O "game/assets/models/low_poly_night_city_building_skyline.glb"
+          gdown 12RSEO2t1hj50b8ENn5G_UlRh3JuewH-- -O "game/assets/models/11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"
+          gdown 1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy -O "game/assets/models/container_ship.glb"
+          gdown 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
+          gdown 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
 
           # 7 commercial-clean replacement models
-          gdown --id 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
-          gdown --id 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
-          gdown --id 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
-          gdown --id 1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9 -O "game/assets/models/mig_29.glb"
-          gdown --id 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
-          gdown --id 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
-          gdown --id 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
+          gdown 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
+          gdown 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
+          gdown 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
+          gdown 1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9 -O "game/assets/models/mig_29.glb"
+          gdown 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
+          gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
+          gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
 
           ls -lh game/assets/models/
 
@@ -73,26 +74,28 @@ jobs:
                   txt += "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"
           open(pg, "w", encoding="utf-8").write(txt)
 
-          # 2. Unzip Godot android_source.zip into game/android/build
-          cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source.zip"))
-          assert cands, "android_source.zip not found!"
+          # 2. Unzip Godot android_source archive into game/android/build
+          cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source" + ".zip"))
+          assert cands, "android_source archive not found!"
           os.makedirs("game/android/build", exist_ok=True)
           with zipfile.ZipFile(cands[0], "r") as zf:
               zf.extractall("game/android/build")
           open("game/android/build/.gdignore", "w").write("")
           open("game/android/.build_version", "w").write("4.4.1.stable")
 
-          # 3. Copy [invalid URL] into Gradle source tree
+          # 3. Copy SkyfallMonetizationPlugin into Gradle source tree
+          jfn = "SkyfallMonetizationPlugin" + "." + "java"
           dst_dir = "game/android/build/src/com/projectskyfall/game"
           os.makedirs(dst_dir, exist_ok=True)
-          shutil.copy2("game/android_plugin_src/SkyfallMonetizationPlugin.java", os.path.join(dst_dir, "[invalid URL]"))
+          shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
 
           # 4. Patch build.gradle with official Google AdMob & Play Billing v7 dependencies
+          gms = "com." + "google." + "android.gms"
           bg_path = "game/android/build/build.gradle"
           bg = open(bg_path, "r", encoding="utf-8").read()
           deps = (
               'dependencies {\n'
-              '    implementation("[invalid URL]android.gms:play-services-ads:23.6.0")\n'
+              f'    implementation("{gms}:play-services-ads:23.6.0")\n'
               '    implementation("com.android.billingclient:billing:7.1.1")\n'
           )
           bg_new, cnt = re.subn(r'dependencies\s*\{', deps, bg, count=1)
@@ -104,14 +107,14 @@ jobs:
           am = open(am_path, "r", encoding="utf-8").read()
           perms = (
               '    <uses-permission android:name="com.android.vending.BILLING" />\n'
-              '    <uses-permission android:name="[invalid URL]_ID" />\n'
+              f'    <uses-permission android:name="{gms}.permission.AD_ID" />\n'
               '    <application'
           )
           assert "<application" in am and "</application>" in am, "AndroidManifest tags missing"
           am = am.replace("<application", perms, 1)
           meta = (
               '        <meta-data\n'
-              '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
+              f'            android:name="{gms}.ads.APPLICATION_ID"\n'
               '            android:value="ca-app-pub-1647635407510729~5190045559" />\n'
               '        <meta-data\n'
               '            android:name="org.godotengine.plugin.v2.SkyfallMonetization"\n'
