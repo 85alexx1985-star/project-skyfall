@@ -62,7 +62,7 @@ jobs:
           keytool -genkey -v -keystore game/release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Raynex Games, OU=Games, O=Raynex Games, L=Almaty, S=Almaty, C=KZ"
 
           python3 - << 'PY'
-          import os, re, shutil, zipfile, glob
+          import os, shutil, zipfile, glob
 
           # 1. Enable ETC2/ASTC in project.godot
           pg = "game/project.godot"
@@ -96,18 +96,16 @@ jobs:
           os.makedirs(dst_dir, exist_ok=True)
           shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
 
-          # 5. Patch build.gradle with official Google AdMob & Play Billing v7 dependencies
+          # 5. Append official Google AdMob & Play Billing v7 dependencies at end of build.gradle (app-level, NOT buildscript!)
           gms = "com." + "google." + "android.gms"
           bg_path = "game/android/build/build.gradle"
-          bg = open(bg_path, "r", encoding="utf-8").read()
-          deps = (
-              'dependencies {\n'
-              f'    implementation("{gms}:play-services-ads:23.6.0")\n'
-              '    implementation("com.android.billingclient:billing:7.1.1")\n'
-          )
-          bg_new, cnt = re.subn(r'dependencies\s*\{', deps, bg, count=1)
-          assert cnt == 1, "dependencies block not found in build.gradle"
-          open(bg_path, "w", encoding="utf-8").write(bg_new)
+          with open(bg_path, "a", encoding="utf-8") as f:
+              f.write(
+                  '\n\ndependencies {\n'
+                  f'    implementation("{gms}:play-services-ads:23.6.0")\n'
+                  '    implementation("com.android.billingclient:billing:7.1.1")\n'
+                  '}\n'
+              )
 
           # 6. Patch AndroidManifest.xml with AdMob App ID, Billing/AD_ID permissions & v2 plugin meta-data
           am_path = "game/android/build/AndroidManifest.xml"
@@ -150,8 +148,8 @@ jobs:
       - name: Import & Export AAB + APK
         run: |
           godot --headless --path game --import || true
-          godot --headless --verbose --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
-          godot --headless --verbose --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
           ls -lh game/build/
 
       - name: Upload Release Artifacts (AAB + APK + Keystore)
