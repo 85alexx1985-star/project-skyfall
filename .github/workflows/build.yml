@@ -13,7 +13,7 @@ jobs:
           python3 - << 'PYEOF'
           import os, zipfile, gdown
 
-          gdown.download(id="1wxWSKSG7IH6F5M-Qe9z2SS3VLayORrx-", output="project.zip", quiet=False)
+          gdown.download(id="1cKRZV2KR14p0Nmk60CpPYktZdGhXOgE3", output="project.zip", quiet=False)
           os.makedirs("game/assets/models", exist_ok=True)
           with zipfile.ZipFile("project.zip", "r") as zf:
               zf.extractall("game")
