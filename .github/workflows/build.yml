@@ -39,18 +39,16 @@ jobs:
           gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
 
-          ls -lh game/assets/models/
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK 36 & Build Tools
+      - name: Install Android SDK 35 & 36 + Build Tools
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;23.2.8568313"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platforms;android-36" "build-tools;36.0.0" "ndk;23.2.8568313"
 
       - name: Set up Godot 4.4.1 (Standard GDScript)
         uses: chickensoft-games/setup-godot@v2
@@ -61,6 +59,8 @@ jobs:
 
       - name: Configure Android ETC2/ASTC, Gradle, AdMob & Play Billing Plugin
         run: |
+          keytool -genkey -v -keystore game/release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Raynex Games, OU=Games, O=Raynex Games, L=Almaty, S=Almaty, C=KZ"
+
           python3 - << 'PY'
           import os, re, shutil, zipfile, glob
 
@@ -74,7 +74,14 @@ jobs:
                   txt += "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"
           open(pg, "w", encoding="utf-8").write(txt)
 
-          # 2. Unzip Godot android_source archive into game/android/build
+          # 2. Set absolute keystore path in export_presets.cfg
+          ep_path = "game/export_presets.cfg"
+          ep = open(ep_path, "r", encoding="utf-8").read()
+          ks_abs = os.path.abspath("game/release.keystore")
+          ep = ep.replace('keystore/release="release.keystore"', f'keystore/release="{ks_abs}"')
+          open(ep_path, "w", encoding="utf-8").write(ep)
+
+          # 3. Unzip Godot android_source archive into game/android/build
           cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source" + ".zip"))
           assert cands, "android_source archive not found!"
           os.makedirs("game/android/build", exist_ok=True)
@@ -83,13 +90,13 @@ jobs:
           open("game/android/build/.gdignore", "w").write("")
           open("game/android/.build_version", "w").write("4.4.1.stable")
 
-          # 3. Copy SkyfallMonetizationPlugin into Gradle source tree
+          # 4. Copy SkyfallMonetizationPlugin into Gradle source tree
           jfn = "SkyfallMonetizationPlugin" + "." + "java"
           dst_dir = "game/android/build/src/com/projectskyfall/game"
           os.makedirs(dst_dir, exist_ok=True)
           shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
 
-          # 4. Patch build.gradle with official Google AdMob & Play Billing v7 dependencies
+          # 5. Patch build.gradle with official Google AdMob & Play Billing v7 dependencies
           gms = "com." + "google." + "android.gms"
           bg_path = "game/android/build/build.gradle"
           bg = open(bg_path, "r", encoding="utf-8").read()
@@ -102,7 +109,7 @@ jobs:
           assert cnt == 1, "dependencies block not found in build.gradle"
           open(bg_path, "w", encoding="utf-8").write(bg_new)
 
-          # 5. Patch AndroidManifest.xml with AdMob App ID, Billing/AD_ID permissions & v2 plugin meta-data
+          # 6. Patch AndroidManifest.xml with AdMob App ID, Billing/AD_ID permissions & v2 plugin meta-data
           am_path = "game/android/build/AndroidManifest.xml"
           am = open(am_path, "r", encoding="utf-8").read()
           perms = (
@@ -124,27 +131,27 @@ jobs:
           am = am.replace("</application>", meta, 1)
           open(am_path, "w", encoding="utf-8").write(am)
 
-          # 6. Configure Godot editor_settings for Android SDK
+          # 7. Configure Godot editor_settings for Android SDK + Java SDK 17
           cfg_dir = os.path.expanduser("~/.config/godot")
           os.makedirs(cfg_dir, exist_ok=True)
           es_path = os.path.join(cfg_dir, "editor_settings-4.4.tres")
           sdk = os.environ.get("ANDROID_HOME", "/usr/local/lib/android/sdk")
+          jdk = os.environ.get("JAVA_HOME", "")
           es = (
               '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
               f'export/android/android_sdk_path = "{sdk}"\n'
+              f'export/android/java_sdk_path = "{jdk}"\n'
               'export/android/debug_keystore = ""\n'
           )
           open(es_path, "w", encoding="utf-8").write(es)
-          print("Android Gradle + AdMob + Play Billing configured cleanly!")
+          print(f"Configured OK! SDK={sdk}, JDK={jdk}, KS={ks_abs}")
           PY
-
-          keytool -genkey -v -keystore game/release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Raynex Games, OU=Games, O=Raynex Games, L=Almaty, S=Almaty, C=KZ"
 
       - name: Import & Export AAB + APK
         run: |
           godot --headless --path game --import || true
-          godot --headless --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
-          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --verbose --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
+          godot --headless --verbose --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
           ls -lh game/build/
 
       - name: Upload Release Artifacts (AAB + APK + Keystore)
