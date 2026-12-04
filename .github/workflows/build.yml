@@ -15,7 +15,9 @@ jobs:
           pip install -q gdown
           mkdir -p game/assets/models game/build
           OUT="release"".zip"
-          gdown 1wOfXBKneSXCRb4uKTrfg_wITXsBPTsQq -O "$OUT"
+          gdown 1PVF8UVvS237KHhJP_MkDKv213bKV0LVY -O "$OUT"
+
+
           unzip -q -o "$OUT" -d game
 
           # 10 clean base models
@@ -59,7 +61,8 @@ jobs:
 
       - name: Configure Android ETC2/ASTC, Gradle, AdMob & Play Billing Plugin
         run: |
-          keytool -genkey -v -keystore game/release.keystore -alias skyfall -keyalg RSA -keysize 2048 -validity 10000 -storepass skyfall123 -keypass skyfall123 -dname "CN=Raynex Games, OU=Games, O=Raynex Games, L=Almaty, S=Almaty, C=KZ"
+          gdown 1jn_ZqQN7KoOLybXJIOHOgyZP61uUPye3 -O game/release.keystore
+
 
           python3 - << 'PY'
           import os, shutil, zipfile, glob
@@ -104,7 +107,7 @@ jobs:
               f.write(
                   '\n\ndependencies {\n'
                   f'    implementation("{gms}:play-services-ads:23.6.0")\n'
-                  '    implementation("com.android.billingclient:billing:7.1.1")\n'
+                  '    implementation("com.android.billingclient:billing:8.3.0")\n'
                   '}\n'
               )
 
