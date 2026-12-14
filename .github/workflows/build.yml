@@ -15,7 +15,8 @@ jobs:
           pip install -q gdown
           mkdir -p game/assets/models game/build
           OUT="release"".zip"
-                    gdown 1yBJTrxr74PadzPQUdtjUbheAvsbGcM7w -O "$OUT"
+                              gdown 1lOYtx1RyyGQwVqIA28ZYBrihZFeA_g-z -O "$OUT"
+
 
 
 
