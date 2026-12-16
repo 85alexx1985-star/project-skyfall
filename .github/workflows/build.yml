@@ -15,7 +15,8 @@ jobs:
           pip install -q gdown
           mkdir -p game/assets/models game/build
           OUT="release"".zip"
-                              gdown 1lOYtx1RyyGQwVqIA28ZYBrihZFeA_g-z -O "$OUT"
+                              1mc1ZXMf_7rlDGrMJYWGrP4E8xwQlKXod
+
 
 
 
@@ -42,6 +43,8 @@ jobs:
           gdown 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
           gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
+          gdown --id "1eTYMbawXDJXKa_ihvvd8RqQKuApJFF7Y" -O assets/models/f14.glb
+          gdown --id "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O assets/models/su30sm.glb
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -57,7 +60,7 @@ jobs:
       - name: Set up Godot 4.4.1 (Standard GDScript)
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.4.1
+          version: 4.5.1
           use-dotnet: false
           include-templates: true
 
