@@ -10,36 +10,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download final release & all 17 commercial-clean 3D models
+      - name: Download v1.4.7 VC15 release & commercial-clean 3D models
         run: |
           pip install -q gdown
           mkdir -p game/assets/models game/build
-          OUT="release.zip"
-                              gdown "1KWkM8BXnajQnMGsMbP_jjuehVzclcK5Z" -O "$OUT"
-
-
-
-
-
-
-
-
-
+          OUT="release_v147.zip"
+          gdown "18nnRCNbLSxLaG-7MuG9id3a0T_Dky0On" -O "$OUT"
           unzip -q -o "$OUT" -d game
+          rm -rf game/addons/godot_antigravity_mcp
 
-          # 10 clean base models
+          # 9 clean base environment & aircraft models
           gdown 1AvqFkOp6gEbM1bGrel7vbd0HcHg5km6t -O "game/assets/models/bell_boeing_v-22_osprey_military_helicopter.glb"
           gdown 11ElQuHuMOCgsODrsM-6X-DkcyfjrqPpv -O "game/assets/models/fab_2471_c-130_hercules-free.glb"
           gdown 1_Yngvj0mfv8navwx8yYuCja2Wu2TYcmc -O "game/assets/models/harbor_and_beacon_ver2.0.glb"
           gdown 16TDuCfSt5yezvxSTliaIqrr9on7oOLV1 -O "game/assets/models/indian_mig-21_bison.glb"
           gdown 1R__P7gydY8edL-E9sfNTdfRdCN9heAAZ -O "game/assets/models/desert_landscape.glb"
-          gdown 1lhLpBsDnW5uiQOK1Yo9nyGF6cD-dGihy -O "game/assets/models/low_poly_night_city_building_skyline.glb"
           gdown 12RSEO2t1hj50b8ENn5G_UlRh3JuewH-- -O "game/assets/models/11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"
           gdown 1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy -O "game/assets/models/container_ship.glb"
           gdown 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
           gdown 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
 
-          # 7 commercial-clean replacement models
+          # 8 commercial-clean fighter & canyon models (f18, f117, desert_base, arctic_base, city_skyline_modern, sam_battery, radar_site come from release_v147.zip)
           gdown 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
           gdown 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
           gdown 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
@@ -47,8 +38,53 @@ jobs:
           gdown 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
           gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
-          gdown "1eTYMbawXDJXKa_ihvvd8RqQKuApJFF7Y" -O game/assets/models/f14.glb
-          gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O game/assets/models/su30sm.glb
+          gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O "game/assets/models/su30sm.glb"
+
+      - name: Validate v1.4.7 / VC15 models & preset safety
+        run: |
+          python3 - << 'PY'
+          import pathlib, struct
+
+          required_glbs = [
+              "f18.glb",
+              "f117.glb",
+              "su30sm.glb",
+              "desert_base.glb",
+              "arctic_base.glb",
+              "city_skyline_modern.glb",
+              "sam_battery.glb",
+              "radar_site.glb",
+              "lockheed_martin_f-22_raptor.glb",
+              "sukhoi_su-57_felon.glb",
+              "f-35a_lightning_ii.glb",
+              "sukhoi_su-35_fighter_jet.glb",
+              "mig_29.glb",
+              "general_dynamics_f-16_-_falcon.glb",
+              "indian_mig-21_bison.glb",
+              "l-39_aero_vodochody.glb",
+              "gerald_r_ford_aircraft_carrier.glb",
+              "harbor_and_beacon_ver2.0.glb",
+              "fab_2471_c-130_hercules-free.glb",
+              "bell_boeing_v-22_osprey_military_helicopter.glb",
+              "11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb",
+              "container_ship.glb",
+              "desert_landscape.glb",
+              "wind_canyon.glb",
+          ]
+          for name in required_glbs:
+              p = pathlib.Path("game/assets/models", name)
+              assert p.is_file(), f"Missing required GLB: {p}"
+              hdr = p.read_bytes()[:12]
+              magic, ver, total = struct.unpack("<4sII", hdr)
+              assert magic == b"glTF" and ver == 2 and total == p.stat().st_size, f"Invalid GLB: {p}"
+          ep = pathlib.Path("game/export_presets.cfg").read_text(encoding="utf-8")
+          assert 'version/name="1.4.7"' in ep, "export_presets.cfg missing version 1.4.7"
+          assert "version/code=15" in ep, "export_presets.cfg missing version/code=15"
+          assert "addons/godot_antigravity_mcp/*" in ep, "export_presets.cfg missing MCP exclude_filter"
+          pg = pathlib.Path("game/project.godot").read_text(encoding="utf-8")
+          assert "GodotAntigravityRuntime" not in pg, "MCP runtime autoload must not be in release project.godot"
+          print(f"Validated all {len(required_glbs)} GLBs + v1.4.7 / VC15 config OK!")
+          PY
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -72,7 +108,6 @@ jobs:
         run: |
           gdown 1jn_ZqQN7KoOLybXJIOHOgyZP61uUPye3 -O game/release.keystore
 
-
           python3 - << 'PY'
           import os, shutil, zipfile, glob
 
@@ -93,7 +128,7 @@ jobs:
           ep = ep.replace('keystore/release="release.keystore"', f'keystore/release="{ks_abs}"')
           open(ep_path, "w", encoding="utf-8").write(ep)
 
-          # 3. Unzip Godot android_source archive into game/android/build & fix gradlew +x permission!
+          # 3. Unzip Godot android_source archive into game/android/build & fix gradlew +x permission
           cands = glob.glob(os.path.expanduser("~/.local/share/godot/export_templates/*/android_source" + ".zip"))
           assert cands, "android_source archive not found!"
           os.makedirs("game/android/build", exist_ok=True)
@@ -109,7 +144,7 @@ jobs:
           os.makedirs(dst_dir, exist_ok=True)
           shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
 
-          # 5. Append official Google AdMob & Play Billing v7 dependencies at end of build.gradle
+          # 5. Append official Google AdMob & Play Billing dependencies at end of build.gradle
           gms = "com." + "google." + "android.gms"
           bg_path = "game/android/build/build.gradle"
           with open(bg_path, "a", encoding="utf-8") as f:
@@ -158,18 +193,24 @@ jobs:
           print(f"Configured OK! gradlew executable, SDK={sdk}, JDK={jdk}")
           PY
 
-      - name: Import & Export AAB + APK
+      - name: Import & Export AAB + APK (v1.4.7 / VC15)
         run: |
           godot --headless --path game --import || true
-          godot --headless --path game --export-release "Android Google Play (AAB)" build/project_skyfall_v1_0.aab
-          godot --headless --path game --export-release "Android Test (APK)" build/project_skyfall_v1_0.apk
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.4.7_VC15.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.4.7_VC15.apk
           ls -lh game/build/
+          python3 - << 'PY'
+          import zipfile
+          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.4.7_VC15.aab") as zf:
+              bad = [n for n in zf.namelist() if "godot_antigravity_mcp" in n]
+              assert not bad, f"MCP plugin leaked into AAB: {bad}"
+          print("AAB clean check OK: zero godot_antigravity_mcp entries.")
+          PY
 
-      - name: Upload Release Artifacts (AAB + APK + Keystore)
+      - name: Upload Release Artifacts (AAB + APK)
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectSkyfall_v1_0_Commercial_Live_v2
+          name: ProjectSkyfall_v1_4_7_VC15_Release
           path: |
-            game/build/project_skyfall_v1_0.aab
-            game/build/project_skyfall_v1_0.apk
-            game/release.keystore
+            game/build/ProjectSkyfall_v1.4.7_VC15.aab
+            game/build/ProjectSkyfall_v1.4.7_VC15.apk
