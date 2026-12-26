@@ -10,12 +10,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download v1.4.7 VC15 release & commercial-clean 3D models
+      - name: Download v1.4.8 VC16 release & commercial-clean 3D models
         run: |
           pip install -q gdown
           mkdir -p game/assets/models game/build
-          OUT="release_v147.zip"
-          gdown "18nnRCNbLSxLaG-7MuG9id3a0T_Dky0On" -O "$OUT"
+          OUT="release_v148.zip"
+          gdown "1_V-CrlmUTuWZlSuSxrp_tpiMaNYOAong" -O "$OUT"
           unzip -q -o "$OUT" -d game
           rm -rf game/addons/godot_antigravity_mcp
 
@@ -30,7 +30,7 @@ jobs:
           gdown 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
           gdown 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
 
-          # 8 commercial-clean fighter & canyon models (f18, f117, desert_base, arctic_base, city_skyline_modern, sam_battery, radar_site come from release_v147.zip)
+          # 8 commercial-clean fighter & canyon models (f18, f117, desert_base, arctic_base, city_skyline_modern, sam_battery, radar_site come from release_v148.zip)
           gdown 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
           gdown 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
           gdown 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
@@ -40,7 +40,7 @@ jobs:
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
           gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O "game/assets/models/su30sm.glb"
 
-      - name: Validate v1.4.7 / VC15 models & preset safety
+      - name: Validate v1.4.8 / VC16 models & preset safety
         run: |
           python3 - << 'PY'
           import pathlib, struct
@@ -77,13 +77,14 @@ jobs:
               hdr = p.read_bytes()[:12]
               magic, ver, total = struct.unpack("<4sII", hdr)
               assert magic == b"glTF" and ver == 2 and total == p.stat().st_size, f"Invalid GLB: {p}"
+          assert pathlib.Path("game/assets/audio/sfx/f117_epic_drone.mp3").is_file(), "Missing f117_epic_drone.mp3"
           ep = pathlib.Path("game/export_presets.cfg").read_text(encoding="utf-8")
-          assert 'version/name="1.4.7"' in ep, "export_presets.cfg missing version 1.4.7"
-          assert "version/code=15" in ep, "export_presets.cfg missing version/code=15"
+          assert 'version/name="1.4.8"' in ep, "export_presets.cfg missing version 1.4.8"
+          assert "version/code=16" in ep, "export_presets.cfg missing version/code=16"
           assert "addons/godot_antigravity_mcp/*" in ep, "export_presets.cfg missing MCP exclude_filter"
           pg = pathlib.Path("game/project.godot").read_text(encoding="utf-8")
           assert "GodotAntigravityRuntime" not in pg, "MCP runtime autoload must not be in release project.godot"
-          print(f"Validated all {len(required_glbs)} GLBs + v1.4.7 / VC15 config OK!")
+          print(f"Validated all {len(required_glbs)} GLBs + f117_epic_drone.mp3 + v1.4.8 / VC16 config OK!")
           PY
 
       - name: Set up JDK 17
@@ -193,15 +194,15 @@ jobs:
           print(f"Configured OK! gradlew executable, SDK={sdk}, JDK={jdk}")
           PY
 
-      - name: Import & Export AAB + APK (v1.4.7 / VC15)
+      - name: Import & Export AAB + APK (v1.4.8 / VC16)
         run: |
           godot --headless --path game --import || true
-          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.4.7_VC15.aab
-          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.4.7_VC15.apk
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.4.8_VC16.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.4.8_VC16.apk
           ls -lh game/build/
           python3 - << 'PY'
           import zipfile
-          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.4.7_VC15.aab") as zf:
+          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.4.8_VC16.aab") as zf:
               bad = [n for n in zf.namelist() if "godot_antigravity_mcp" in n]
               assert not bad, f"MCP plugin leaked into AAB: {bad}"
           print("AAB clean check OK: zero godot_antigravity_mcp entries.")
@@ -210,7 +211,7 @@ jobs:
       - name: Upload Release Artifacts (AAB + APK)
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectSkyfall_v1_4_7_VC15_Release
+          name: ProjectSkyfall_v1_4_8_VC16_Release
           path: |
-            game/build/ProjectSkyfall_v1.4.7_VC15.aab
-            game/build/ProjectSkyfall_v1.4.7_VC15.apk
+            game/build/ProjectSkyfall_v1.4.8_VC16.aab
+            game/build/ProjectSkyfall_v1.4.8_VC16.apk
