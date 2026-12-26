@@ -15,7 +15,7 @@ jobs:
           pip install -q gdown
           mkdir -p game/assets/models game/build
           OUT="release_v148.zip"
-          gdown "1_V-CrlmUTuWZlSuSxrp_tpiMaNYOAong" -O "$OUT"
+          gdown "1VEnoyD2SIhedpR0RnMEwDi5IaARVICRP" -O "$OUT"
           unzip -q -o "$OUT" -d game
           rm -rf game/addons/godot_antigravity_mcp
 
