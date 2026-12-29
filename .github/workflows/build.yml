@@ -10,12 +10,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download v1.4.8 VC16 release & commercial-clean 3D models
+      - name: Download v1.5.1 VC18 release & commercial-clean 3D models
         run: |
           pip install -q gdown
           mkdir -p game/assets/models game/build
-          OUT="release_v148.zip"
-          gdown "1T7jtUSJPhZJB8M_1lPaGqCFeGKLypmfL" -O "$OUT"
+          OUT="release_v151.zip"
+          gdown "1Cu1I50pNOjSVL8Gvqz_SHKFlYE1barov" -O "$OUT"
+          printf '%s  %s\n' '7ce866b9946577c685d42e5cf179bc3c8bc6631b8b0525d333cc2c77e99f9cbe' "$OUT" | sha256sum -c -
           unzip -q -o "$OUT" -d game
           rm -rf game/addons/godot_antigravity_mcp
 
@@ -28,24 +29,25 @@ jobs:
           gdown 12RSEO2t1hj50b8ENn5G_UlRh3JuewH-- -O "game/assets/models/11_low_poly_us_navy_ddg-51_uss_arleigh_burke..glb"
           gdown 1MoYFEVib62SB5mZeKHBEljjrjxD2Rwsy -O "game/assets/models/container_ship.glb"
           gdown 11TT1a_hWNzy8a10177LQfEkdAV2j5aq6 -O "game/assets/models/gerald_r_ford_aircraft_carrier.glb"
-          gdown 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
+          # gdown 1SIJdn9B_eCdxUSIHp1D2Nbe-MhjYYcos -O "game/assets/models/l-39_aero_vodochody.glb"
 
-          # 8 commercial-clean fighter & canyon models (f18, f117, desert_base, arctic_base, city_skyline_modern, sam_battery, radar_site come from release_v148.zip)
-          gdown 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
-          gdown 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
-          gdown 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
-          gdown 1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9 -O "game/assets/models/mig_29.glb"
-          gdown 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
-          gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
+          # Use packaged fighters. Keep the canyon download.
+          # gdown 1plGUmyiXcBixOIKSkTTuhcDv_Nx1IGiz -O "game/assets/models/sukhoi_su-57_felon.glb"
+          # gdown 1xWDZx8VbD9oNrjg-m4LeoraUmPBf7GoL -O "game/assets/models/lockheed_martin_f-22_raptor.glb"
+          # gdown 1akT3T42oYriP1ZRkAn2XVc7tOSuIe1t6 -O "game/assets/models/sukhoi_su-35_fighter_jet.glb"
+          # gdown 1sWdyNBY6NUv_VyZMQSJX-d06WBGP5_T9 -O "game/assets/models/mig_29.glb"
+          # gdown 1bqur8GrUoNiLhqEkfYmbdQUGM6U803eM -O "game/assets/models/general_dynamics_f-16_-_falcon.glb"
+          # gdown 1QIIV1dooxTkh2YN6G9VNX7JqgAO5dzfK -O "game/assets/models/f-35a_lightning_ii.glb"
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
-          gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O "game/assets/models/su30sm.glb"
+          # gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O "game/assets/models/su30sm.glb"
 
-      - name: Validate v1.4.8 / VC16 models & preset safety
+      - name: Validate v1.5.1 / VC18 models & preset safety
         run: |
           python3 - << 'PY'
           import pathlib, struct
 
           required_glbs = [
+              "tu160.glb",
               "f18.glb",
               "f117.glb",
               "su30sm.glb",
@@ -79,14 +81,13 @@ jobs:
               assert magic == b"glTF" and ver == 2 and total == p.stat().st_size, f"Invalid GLB: {p}"
           assert pathlib.Path("game/assets/audio/sfx/f117_epic_drone.mp3").is_file(), "Missing f117_epic_drone.mp3"
           ep = pathlib.Path("game/export_presets.cfg").read_text(encoding="utf-8")
-          assert 'version/name="1.5' in ep, "export_presets.cfg missing version 1.5"
-          assert 'version/name="1.5' in ep, "export_presets.cfg missing version 1.5"
-
-          assert "version/code=17" in ep, "export_presets.cfg missing version/code=16"
+          assert 'version/name="1.5.1' in ep
+          assert "version/code=18" in ep
+          assert "com.android.vending.BILLING" in ep
           assert "addons/godot_antigravity_mcp/*" in ep, "export_presets.cfg missing MCP exclude_filter"
           pg = pathlib.Path("game/project.godot").read_text(encoding="utf-8")
           assert "GodotAntigravityRuntime" not in pg, "MCP runtime autoload must not be in release project.godot"
-          print(f"Validated all {len(required_glbs)} GLBs + f117_epic_drone.mp3 + v1.4.8 / VC16 config OK!")
+          print(f"Validated all {len(required_glbs)} GLBs + f117_epic_drone.mp3 + v1.5.1 / VC18 config OK!")
           PY
 
       - name: Set up JDK 17
@@ -109,7 +110,7 @@ jobs:
 
       - name: Configure Android ETC2/ASTC, Gradle, AdMob & Play Billing Plugin
         run: |
-          gdown 1jn_ZqQN7KoOLybXJIOHOgyZP61uUPye3 -O game/release.keystore
+          gdown --quiet 1jn_ZqQN7KoOLybXJIOHOgyZP61uUPye3 -O game/release.keystore
 
           python3 - << 'PY'
           import os, shutil, zipfile, glob
@@ -141,45 +142,6 @@ jobs:
           open("game/android/build/.gdignore", "w").write("")
           open("game/android/.build_version", "w").write("4.4.1.stable")
 
-          # 4. Copy SkyfallMonetizationPlugin into Gradle source tree
-          jfn = "SkyfallMonetizationPlugin" + "." + "java"
-          dst_dir = "game/android/build/src/com/projectskyfall/game"
-          os.makedirs(dst_dir, exist_ok=True)
-          shutil.copy2(os.path.join("game/android_plugin_src", jfn), os.path.join(dst_dir, jfn))
-
-          # 5. Append official Google AdMob & Play Billing dependencies at end of build.gradle
-          gms = "com." + "google." + "android.gms"
-          bg_path = "game/android/build/build.gradle"
-          with open(bg_path, "a", encoding="utf-8") as f:
-              f.write(
-                  '\n\ndependencies {\n'
-                  f'    implementation("{gms}:play-services-ads:23.6.0")\n'
-                  '    implementation("com.android.billingclient:billing:8.3.0")\n'
-                  '}\n'
-              )
-
-          # 6. Patch AndroidManifest.xml with AdMob App ID, Billing/AD_ID permissions & v2 plugin meta-data
-          am_path = "game/android/build/AndroidManifest.xml"
-          am = open(am_path, "r", encoding="utf-8").read()
-          perms = (
-              '    <uses-permission android:name="com.android.vending.BILLING" />\n'
-              f'    <uses-permission android:name="{gms}.permission.AD_ID" />\n'
-              '    <application'
-          )
-          assert "<application" in am and "</application>" in am, "AndroidManifest tags missing"
-          am = am.replace("<application", perms, 1)
-          meta = (
-              '        <meta-data\n'
-              f'            android:name="{gms}.ads.APPLICATION_ID"\n'
-              '            android:value="ca-app-pub-1647635407510729~5190045559" />\n'
-              '        <meta-data\n'
-              '            android:name="org.godotengine.plugin.v2.SkyfallMonetization"\n'
-              '            android:value="com.projectskyfall.game.SkyfallMonetizationPlugin" />\n'
-              '    </application>'
-          )
-          am = am.replace("</application>", meta, 1)
-          open(am_path, "w", encoding="utf-8").write(am)
-
           # 7. Configure Godot editor_settings for Android SDK + Java SDK 17
           cfg_dir = os.path.expanduser("~/.config/godot")
           os.makedirs(cfg_dir, exist_ok=True)
@@ -196,15 +158,21 @@ jobs:
           print(f"Configured OK! gradlew executable, SDK={sdk}, JDK={jdk}")
           PY
 
-      - name: Import & Export AAB + APK (v1.4.8 / VC16)
+      - run: node android_plugin_src/install.cjs
+        working-directory: game
+
+      - name: Import & Export AAB + APK (v1.5.1 / VC18)
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
         run: |
-          godot --headless --path game --import || true
-          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.4.8_VC16.aab
-          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.4.8_VC16.apk
+          test -n "$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" || { printf 'Missing release signing secret\n'; exit 1; }
+          godot --headless --path game --import
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.5.1_VC18.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.5.1_VC18.apk
           ls -lh game/build/
           python3 - << 'PY'
           import zipfile
-          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.4.8_VC16.aab") as zf:
+          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.5.1_VC18.aab") as zf:
               bad = [n for n in zf.namelist() if "godot_antigravity_mcp" in n]
               assert not bad, f"MCP plugin leaked into AAB: {bad}"
           print("AAB clean check OK: zero godot_antigravity_mcp entries.")
@@ -213,7 +181,7 @@ jobs:
       - name: Upload Release Artifacts (AAB + APK)
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectSkyfall_v1_4_8_VC16_Release
+          name: ProjectSkyfall_v1_5_1_VC18_Release
           path: |
-            game/build/ProjectSkyfall_v1.4.8_VC16.aab
-            game/build/ProjectSkyfall_v1.4.8_VC16.apk
+            game/build/ProjectSkyfall_v1.5.1_VC18.aab
+            game/build/ProjectSkyfall_v1.5.1_VC18.apk
