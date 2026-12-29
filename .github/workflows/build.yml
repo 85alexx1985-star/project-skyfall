@@ -79,8 +79,8 @@ jobs:
               assert magic == b"glTF" and ver == 2 and total == p.stat().st_size, f"Invalid GLB: {p}"
           assert pathlib.Path("game/assets/audio/sfx/f117_epic_drone.mp3").is_file(), "Missing f117_epic_drone.mp3"
           ep = pathlib.Path("game/export_presets.cfg").read_text(encoding="utf-8")
-          assert 'version/name="1.4.8"' in ep, "export_presets.cfg missing version 1.4.8"
-          assert "version/code=16" in ep, "export_presets.cfg missing version/code=16"
+          assert 'version/name="1.5."' in ep, "export_presets.cfg missing version 1.4.8"
+          assert "version/code=17" in ep, "export_presets.cfg missing version/code=16"
           assert "addons/godot_antigravity_mcp/*" in ep, "export_presets.cfg missing MCP exclude_filter"
           pg = pathlib.Path("game/project.godot").read_text(encoding="utf-8")
           assert "GodotAntigravityRuntime" not in pg, "MCP runtime autoload must not be in release project.godot"
