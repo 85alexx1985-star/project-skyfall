@@ -10,13 +10,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download v1.5.1 VC18 release & commercial-clean 3D models
+      - name: Download v1.5.2 VC19 release & commercial-clean 3D models
         run: |
           pip install -q gdown
           mkdir -p game/assets/models game/build
-          OUT="release_v151.zip"
-          gdown "1Cu1I50pNOjSVL8Gvqz_SHKFlYE1barov" -O "$OUT"
-          printf '%s  %s\n' '7ce866b9946577c685d42e5cf179bc3c8bc6631b8b0525d333cc2c77e99f9cbe' "$OUT" | sha256sum -c -
+          OUT="release_v152.zip"
+          gdown "1cfvq54lCeXroGdukXw1jM5hgKN9VtGSd" -O "$OUT"
+          printf '%s  %s\n' '0ae01e365cba5ba27b042e00067dd01865fac3573f04ddf3ae4530cf59669fbc' "$OUT" | sha256sum -c -
           unzip -q -o "$OUT" -d game
           rm -rf game/addons/godot_antigravity_mcp
 
@@ -41,7 +41,7 @@ jobs:
           gdown 1qw7wM22ibHqIb80J2W6oy4bjqYv5cuwi -O "game/assets/models/wind_canyon.glb"
           # gdown "1hiKpvR0kD5aNmYJ_AfClQwhnfYefT0de" -O "game/assets/models/su30sm.glb"
 
-      - name: Validate v1.5.1 / VC18 models & preset safety
+      - name: Validate v1.5.2 / VC19 models & preset safety
         run: |
           python3 - << 'PY'
           import pathlib, struct
@@ -81,13 +81,13 @@ jobs:
               assert magic == b"glTF" and ver == 2 and total == p.stat().st_size, f"Invalid GLB: {p}"
           assert pathlib.Path("game/assets/audio/sfx/f117_epic_drone.mp3").is_file(), "Missing f117_epic_drone.mp3"
           ep = pathlib.Path("game/export_presets.cfg").read_text(encoding="utf-8")
-          assert 'version/name="1.5.1' in ep
-          assert "version/code=18" in ep
+          assert 'version/name="1.5.2' in ep
+          assert "version/code=19" in ep
           assert "com.android.vending.BILLING" in ep
           assert "addons/godot_antigravity_mcp/*" in ep, "export_presets.cfg missing MCP exclude_filter"
           pg = pathlib.Path("game/project.godot").read_text(encoding="utf-8")
           assert "GodotAntigravityRuntime" not in pg, "MCP runtime autoload must not be in release project.godot"
-          print(f"Validated all {len(required_glbs)} GLBs + f117_epic_drone.mp3 + v1.5.1 / VC18 config OK!")
+          print(f"Validated all {len(required_glbs)} GLBs + f117_epic_drone.mp3 + v1.5.2 / VC19 config OK!")
           PY
 
       - name: Set up JDK 17
@@ -161,18 +161,18 @@ jobs:
       - run: node android_plugin_src/install.cjs
         working-directory: game
 
-      - name: Import & Export AAB + APK (v1.5.1 / VC18)
+      - name: Import & Export AAB + APK (v1.5.2 / VC19)
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD }}
         run: |
           test -n "$GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD" || { printf 'Missing release signing secret\n'; exit 1; }
           godot --headless --path game --import
-          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.5.1_VC18.aab
-          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.5.1_VC18.apk
+          godot --headless --path game --export-release "Android Google Play (AAB)" build/ProjectSkyfall_v1.5.2_VC19.aab
+          godot --headless --path game --export-release "Android Test (APK)" build/ProjectSkyfall_v1.5.2_VC19.apk
           ls -lh game/build/
           python3 - << 'PY'
           import zipfile
-          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.5.1_VC18.aab") as zf:
+          with zipfile.ZipFile("game/build/ProjectSkyfall_v1.5.2_VC19.aab") as zf:
               bad = [n for n in zf.namelist() if "godot_antigravity_mcp" in n]
               assert not bad, f"MCP plugin leaked into AAB: {bad}"
           print("AAB clean check OK: zero godot_antigravity_mcp entries.")
@@ -181,7 +181,7 @@ jobs:
       - name: Upload Release Artifacts (AAB + APK)
         uses: actions/upload-artifact@v4
         with:
-          name: ProjectSkyfall_v1_5_1_VC18_Release
+          name: ProjectSkyfall_v1_5_2_VC19_Release
           path: |
-            game/build/ProjectSkyfall_v1.5.1_VC18.aab
-            game/build/ProjectSkyfall_v1.5.1_VC18.apk
+            game/build/ProjectSkyfall_v1.5.2_VC19.aab
+            game/build/ProjectSkyfall_v1.5.2_VC19.apk
